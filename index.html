@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BUTOMAT – Drugie życie butów</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f0e8;color:#211e1a;font-family:Arial,sans-serif}
+header{background:#e9dfd1;padding:22px 6%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.logo{font-size:34px;font-weight:900;letter-spacing:3px}
+nav{display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:#211e1a;text-decoration:none;font-size:14px;font-weight:bold}
+.hero{padding:75px 8%;text-align:center;background:linear-gradient(120deg,#ded0bd,#f5f0e8)}
+.hero h1{font-size:clamp(32px,5vw,55px);margin:0 0 15px}
+.hero p{font-size:17px;line-height:1.6}
+.btn{display:inline-block;background:#211e1a;color:white;padding:14px 25px;border:0;border-radius:3px;cursor:pointer;text-decoration:none;margin-top:12px}
+main{max-width:1150px;margin:auto;padding:45px 20px}
+h2{text-align:center;font-size:30px}
+.intro{text-align:center;color:#71675c;line-height:1.6}
+.filters{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:25px 0}
+.filters button{padding:10px 17px;border:1px solid #b9aa98;background:transparent;cursor:pointer;border-radius:3px}
+.filters button.active,.filters button:hover{background:#211e1a;color:white}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.product{background:#fffaf3;padding:12px;border:1px solid #e6ddd1}
+.product img{width:100%;height:220px;object-fit:cover;background:#e9dfd1}
+.product h3{margin:13px 0 7px}
+.product p{color:#71675c;font-size:14px}
+.price{font-weight:bold;font-size:19px}
+.product button{width:100%;padding:12px;background:#211e1a;color:white;border:0;cursor:pointer}
+.product button:disabled{background:#999;cursor:default}
+.info{background:#e9dfd1;padding:35px;text-align:center;margin-top:45px;line-height:1.7}
+footer{text-align:center;padding:35px 15px;background:#211e1a;color:#fff}
+footer strong{display:block;font-size:20px;letter-spacing:2px;margin-bottom:12px}
+#cart{position:fixed;right:18px;bottom:18px;background:#211e1a;color:white;padding:14px 20px;border-radius:30px;cursor:pointer;border:0}
+#cartDetails{display:none;position:fixed;right:18px;bottom:75px;width:min(340px,90vw);background:white;padding:20px;box-shadow:0 3px 20px #0003;z-index:5}
+#cartDetails button{padding:10px;background:#211e1a;color:white;border:0;cursor:pointer}
+@media(max-width:600px){header{justify-content:center}nav{justify-content:center}.hero{padding:55px 20px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">BUTOMAT</div>
+  <nav>
+    <a href="#produkty">SKLEP</a>
+    <a href="#produkty" onclick="filterProducts('Damskie')">DAMSKIE</a>
+    <a href="#produkty" onclick="filterProducts('Męskie')">MĘSKIE</a>
+    <a href="#produkty" onclick="filterProducts('Dziecięce')">DZIECIĘCE</a>
+    <a href="#onas">O NAS</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Znajdź swoją wyjątkową parę</h1>
+  <p>Wyjątkowe buty zasługują na drugie życie.<br>
+  Odkryj obuwie damskie, męskie i dziecięce.</p>
+  <a class="btn" href="#produkty">ODKRYJ KOLEKCJĘ</a>
+</section>
+
+<main>
+  <h2 id="produkty">NASZA KOLEKCJA</h2>
+  <p class="intro">Każda para jest wyjątkowa. Każdy model dostępny tylko w jednej sztuce.</p>
+
+  <div class="filters">
+    <button class="active" onclick="filterProducts('Wszystkie',this)">Wszystkie</button>
+    <button onclick="filterProducts('Damskie',this)">Damskie</button>
+    <button onclick="filterProducts('Męskie',this)">Męskie</button>
+    <button onclick="filterProducts('Dziecięce',this)">Dziecięce</button>
+  </div>
+
+  <div class="products" id="productList"></div>
+
+  <section class="info" id="onas">
+    <h2>O NAS</h2>
+    BUTOMAT to miejsce, w którym buty otrzymują drugie życie.
+    Oferujemy starannie wyselekcjonowane obuwie damskie,
+    męskie i dziecięce. Każda para jest wyjątkowa,
+    dlatego w naszym sklepie znajdziesz pojedyncze egzemplarze
+    w atrakcyjnych cenach.
+  </section>
+</main>
+
+<footer>
+  <strong>BUTOMAT</strong>
+  DRUGIE ŻYCIE DLA TWOICH ULUBIONYCH BUTÓW
+  <p>Kontakt | Regulamin | Zwroty i reklamacje</p>
+</footer>
+
+<button id="cart" onclick="toggleCart()">KOSZYK (<span id="count">0</span>)</button>
+<div id="cartDetails">
+  <h3>Twój koszyk</h3>
+  <div id="cartItems">Koszyk jest pusty.</div>
+  <p id="total"></p>
+  <button onclick="toggleCart()">Zamknij</button>
+</div>
+
+<script>
+const products=[
+ {id:1,name:"Białe sneakersy",category:"Damskie",size:"38",price:89.99,state:"Bardzo dobry",image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600"},
+ {id:2,name:"Buty sportowe",category:"Męskie",size:"43",price:109.99,state:"Jak nowe",image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600"},
+ {id:3,name:"Kolorowe buty dziecięce",category:"Dziecięce",size:"29",price:49.99,state:"Dobry",image:"https://images.unsplash.com/photo-1514989940723-e8e51635b782?w=600"},
+ {id:4,name:"Eleganckie botki",category:"Damskie",size:"39",price:119.99,state:"Bardzo dobry",image:"https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=600"}
+];
+let cart=[];
+let sold=[];
+function render(category="Wszystkie"){
+ const list=document.getElementById("productList");
+ list.innerHTML="";
+ products.filter(p=>(category==="Wszystkie"||p.category===category)&&!sold.includes(p.id)).forEach(p=>{
+  list.innerHTML+=`<article class="product">
+   <img src="${p.image}" alt="${p.name}">
+   <h3>${p.name}</h3>
+   <p>${p.category} · Rozmiar ${p.size}</p>
+   <p>Stan: ${p.state}</p>
+   <div class="price">${p.price.toFixed(2)} zł</div>
+   <button onclick="addToCart(${p.id})">Dodaj do koszyka</button>
+  </article>`;
+ });
+ if(!list.innerHTML)list.innerHTML="<p>Brak produktów w tej kategorii.</p>";
+}
+function filterProducts(category,button){
+ render(category);
+ document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+}
+function addToCart(id){
+ if(sold.includes(id)||cart.includes(id))return;
+ cart.push(id);
+ updateCart();
+}
+function updateCart(){
+ document.getElementById("count").textContent=cart.length;
+ const items=products.filter(p=>cart.includes(p.id));
+ document.getElementById("cartItems").innerHTML=items.length?items.map(p=>`<p>${p.name} – ${p.price.toFixed(2)} zł</p>`).join(""):"Koszyk jest pusty.";
+ document.getElementById("total").textContent="Razem: "+items.reduce((s,p)=>s+p.price,0).toFixed(2)+" zł";
+}
+function toggleCart(){
+ const box=document.getElementById("cartDetails");
+ box.style.display=box.style.display==="block"?"none":"block";
+}
+render();
+</script>
+</body>
+</html>
